@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Explorer</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Link to external stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen">
+
+    <header class="sticky top-0 z-10 bg-gray-900 border-b border-gray-700 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <h1 class="text-3xl font-extrabold text-blue-400 tracking-wide mb-4">
+                Movie Explorer
+            </h1>
+
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search for a Movie or Series title..."
+                        class="flex-grow p-3 rounded-xl bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-400 shadow-inner transition duration-200"
+                        onkeydown="if(event.key === 'Enter') handleSearch()"
+                    />
+                    <button 
+                        onclick="handleSearch()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg transition duration-200 transform hover:scale-[1.02] w-full sm:w-auto"
+                    >
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-gray-800/50 sticky top-[9.5rem] md:top-[7.5rem] z-5 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-1.5 justify-center">
+            <!-- Filter Buttons - Uses flex-wrap for responsiveness -->
+            <button id="trendingFilter" class="filter-btn bg-blue-600 hover:bg-blue-700" onclick="handleCategory(this, 'Best')">Trending</button>
+            <button id="actionFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Action')">Action</button>
+            <button id="comedyFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Comedy')">Comedy</button>
+            <button id="dramaFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Drama')">Drama</button>
+            <button id="romanceFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Romance')">Romance</button>
+            <button id="scifiFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Sci-Fi')">Sci-Fi</button>
+            <button id="fantasyFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Fantasy')">Fantasy</button>
+            <button id="horrorFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Horror')">Horror</button>
+            <button id="mysteryFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Mystery')">Mystery</button>
+            <button id="thrillerFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Thriller')">Thriller</button>
+            <button id="animationFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Animation')">Animation</button>
+            <button id="docuFilter" class="filter-btn bg-gray-700 hover:bg-gray-600" onclick="handleCategory(this, 'Documentary')">Documentary</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div id="loadingSpinner" class="flex justify-center items-center mt-20 h-40 hidden">
+            <div class="loading-ring"></div>
+        </div>
+        
+        <div id="resultsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+        </div>
+
+        <div id="statusMessage" class="text-center mt-12 text-2xl font-semibold hidden text-red-400">
+        </div>
+
+        <!-- Note: Load More button is hidden as the JS fetches all possible results at once -->
+        <div class="text-center mt-8">
+            <button 
+                id="loadMoreBtn" 
+                class="hidden bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition duration-200 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                Load More Results
+            </button>
+        </div>
+    </main>
+
+    <footer class="text-center py-4 text-gray-500 text-sm border-t border-gray-800 mt-10">
+        Powered by OMDb API (For educational purposes only)
+    </footer>
+
+    <!-- Modal for Movie Details -->
+    <div 
+        id="movieModal" 
+        class="hidden fixed inset-0 z-50 bg-gray-900 bg-opacity-90 flex items-center justify-center p-4" 
+        onclick="handleBackdropClick(event)"
+    >
+        <div id="modalContent" class="bg-gray-800 rounded-xl max-w-4xl w-full max-h-[95vh] overflow-y-auto shadow-2xl relative border border-gray-700">
+            <button id="closeModalBtn" onclick="closeMovieModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-400 transition duration-200 z-10 p-1 bg-gray-700 rounded-full shadow-lg">
+                <!-- X icon -->
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div id="movieDetailContent" class="p-6 sm:p-8">
+                <!-- Movie details loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Link to external JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
